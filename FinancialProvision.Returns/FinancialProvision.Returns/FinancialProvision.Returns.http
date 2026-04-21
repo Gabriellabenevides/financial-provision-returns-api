@@ -1,0 +1,6 @@
+@FinancialProvision.Returns_HostAddress = http://localhost:5031
+
+GET {{FinancialProvision.Returns_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
