@@ -1,0 +1,57 @@
+﻿using FinancialProvision.Returns.Application.DTOs;
+using FinancialProvision.Returns.Application.Entities;
+using FinancialProvision.Returns.Application.Interfaces.Repositories;
+using FinancialProvision.Returns.Application.Interfaces.Services;
+
+namespace FinancialProvision.Returns.Application.Services;
+
+public class DevolucaoService : IDevolucaoService
+{
+    private readonly IDevolucaoRepository _repository;
+
+    public DevolucaoService(IDevolucaoRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task CriarAsync(CreateDevolucaoDto dto)
+    {
+        var devolucao = new Devolucao(
+            dto.PedidoId,
+            dto.ProdutoNome,
+            dto.ValorProduto,
+            dto.Motivo
+        );
+
+        await _repository.AddAsync(devolucao);
+    }
+
+    public async Task AprovarAsync(int id)
+    {
+        var devolucao = await _repository.GetByIdAsync(id);
+
+        if (devolucao == null)
+            throw new Exception("Devolução não encontrada");
+
+        devolucao.Aprovar();
+
+        await _repository.UpdateAsync(devolucao);
+
+    }
+
+    public async Task<IEnumerable<ReadDevolucaoDto>> ObterTodosAsync()
+    {
+        var lista = await _repository.GetAllAsync();
+
+        return lista.Select(x => new ReadDevolucaoDto
+        {
+            Id = x.Id,
+            PedidoId = x.PedidoId,
+            ProdutoNome = x.ProdutoNome,
+            ValorProduto = x.ValorProduto,
+            Motivo = x.Motivo,
+            DataSolicitacao = x.DataSolicitacao,
+            Status = (int)x.Status
+        });
+    }
+}

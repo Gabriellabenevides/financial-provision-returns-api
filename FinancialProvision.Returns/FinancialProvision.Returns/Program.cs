@@ -1,23 +1,52 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿using FinancialProvision.Returns.Application.DependencyInjection;
+using FinancialProvision.Returns.Infrastructure.DependencyInjection;
+using FinancialProvision.Returns.Infrastructure.Persistence.Context;
+using Microsoft.EntityFrameworkCore;
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+public partial class Program
 {
-    app.MapOpenApi();
+    public static async Task Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+
+        var connectionString =
+            builder.Configuration.GetConnectionString("FinancialProvisionReturnsConnection");
+
+        // Controllers
+        builder.Services.AddControllers();
+
+        // Swagger padrão
+        builder.Services.AddEndpointsApiExplorer();
+        builder.Services.AddSwaggerGen();
+
+        // Dependency Injection das camadas
+        builder.Services.AddApplication(builder.Configuration);
+        builder.Services.AddRepository(builder.Configuration);
+
+        // DbContext MySQL - só se não for ambiente de teste
+        if (!builder.Environment.IsEnvironment("Testing"))
+        {
+            builder.Services.AddDbContext<ReturnsDbContext>(options =>
+                options.UseMySql(
+                    connectionString,
+                    ServerVersion.AutoDetect(connectionString)
+                ));
+        }
+
+        var app = builder.Build();
+
+        // Swagger
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Financial Provision API v1");
+            c.RoutePrefix = string.Empty;
+        });
+
+        app.UseAuthorization();
+
+        app.MapControllers();
+
+        await app.RunAsync();
+    }
 }
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
