@@ -28,12 +28,16 @@ public class DevolucaoRepository : IDevolucaoRepository
 
     public async Task<Devolucao?> GetByIdAsync(int id)
     {
-        return await _context.Devolucoes
-            .FirstOrDefaultAsync(x => x.Id == id);
+        return await _context.Devolucoes.FindAsync(id);
     }
 
     public async Task<IEnumerable<Devolucao>> GetAllAsync()
     {
         return await _context.Devolucoes.ToListAsync();
+    }
+
+    public async Task SaveChangesAsync()
+    {
+        await _context.SaveChangesAsync();
     }
 }

@@ -54,4 +54,18 @@ public class DevolucaoService : IDevolucaoService
             Status = (int)x.Status
         });
     }
+    public async Task RecusarAsync(int id)
+    {
+        var devolucao = await _repository.GetByIdAsync(id);
+
+        if (devolucao == null)
+            throw new Exception("Devolução não encontrada");
+
+        if (devolucao.Status != StatusDevolucao.Solicitada)
+            throw new Exception("A devolução já foi processada");
+
+        devolucao.Status = StatusDevolucao.Recusada;
+
+        await _repository.SaveChangesAsync();
+    }
 }

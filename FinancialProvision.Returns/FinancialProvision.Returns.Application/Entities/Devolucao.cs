@@ -6,15 +6,15 @@ public class Devolucao
 
     public int PedidoId { get; private set; }
 
-    public string ProdutoNome { get; private set; }
+    public string ProdutoNome { get; private set; } = null!;
 
     public decimal ValorProduto { get; private set; }
 
-    public string Motivo { get; private set; }
+    public string Motivo { get; private set; } = null!;
 
     public DateTime DataSolicitacao { get; private set; }
 
-    public StatusDevolucao Status { get; private set; }
+    public StatusDevolucao Status { get; internal set; }
 
     private Devolucao() { }
 

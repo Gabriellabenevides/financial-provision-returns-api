@@ -9,4 +9,5 @@ public interface IDevolucaoService
     Task AprovarAsync(int id);
 
     Task<IEnumerable<ReadDevolucaoDto>> ObterTodosAsync();
+    Task RecusarAsync(int id);
 }

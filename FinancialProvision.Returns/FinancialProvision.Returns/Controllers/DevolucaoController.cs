@@ -1,6 +1,8 @@
 ﻿using FinancialProvision.Returns.Application.DTOs;
+using FinancialProvision.Returns.Application.Entities;
 using FinancialProvision.Returns.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinancialProvision.Returns.API.Controllers;
 
@@ -34,5 +36,12 @@ public class DevolucaoController : ControllerBase
     {
         var result = await _service.ObterTodosAsync();
         return Ok(result);
+    }
+
+    [HttpPut("{id}/recusar")]
+    public async Task<IActionResult> Recusar(int id)
+    {
+        await _service.RecusarAsync(id);
+        return NoContent();
     }
 }

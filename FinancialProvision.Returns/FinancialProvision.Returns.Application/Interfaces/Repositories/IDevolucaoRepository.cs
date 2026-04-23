@@ -11,4 +11,5 @@ public interface IDevolucaoRepository
     Task<Devolucao?> GetByIdAsync(int id);
 
     Task<IEnumerable<Devolucao>> GetAllAsync();
+    Task SaveChangesAsync();
 }
