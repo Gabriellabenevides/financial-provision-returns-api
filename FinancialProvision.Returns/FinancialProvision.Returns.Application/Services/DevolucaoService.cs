@@ -1,5 +1,7 @@
 ﻿using FinancialProvision.Returns.Application.DTOs;
 using FinancialProvision.Returns.Application.Entities;
+using FinancialProvision.Returns.Application.Events;
+using FinancialProvision.Returns.Application.Interfaces.Messaging;
 using FinancialProvision.Returns.Application.Interfaces.Repositories;
 using FinancialProvision.Returns.Application.Interfaces.Services;
 
@@ -8,10 +10,12 @@ namespace FinancialProvision.Returns.Application.Services;
 public class DevolucaoService : IDevolucaoService
 {
     private readonly IDevolucaoRepository _repository;
+    private readonly IRabbitMqPublisher _publisher;
 
-    public DevolucaoService(IDevolucaoRepository repository)
+    public DevolucaoService(IDevolucaoRepository repository, IRabbitMqPublisher publisher)
     {
         _repository = repository;
+        _publisher = publisher;
     }
 
     public async Task CriarAsync(CreateDevolucaoDto dto)
@@ -37,6 +41,13 @@ public class DevolucaoService : IDevolucaoService
 
         await _repository.UpdateAsync(devolucao);
 
+        await _publisher.Publicar(new DevolucaoAprovadaEvent
+        {
+            DevolucaoId = devolucao.Id,
+            Valor = devolucao.ValorProduto,
+            Ano = DateTime.Now.Year,
+            Mes = DateTime.Now.Month
+        });
     }
 
     public async Task<IEnumerable<ReadDevolucaoDto>> ObterTodosAsync()

@@ -1,5 +1,6 @@
 ﻿using FinancialProvision.Returns.Application.DependencyInjection;
 using FinancialProvision.Returns.Infrastructure.DependencyInjection;
+using FinancialProvision.Returns.Infrastructure.Messaging.Consumers;
 using FinancialProvision.Returns.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,18 +13,21 @@ public partial class Program
         var connectionString =
             builder.Configuration.GetConnectionString("FinancialProvisionReturnsConnection");
 
+        if (string.IsNullOrEmpty(connectionString))
+            throw new Exception("Connection string não encontrada");
+
         // Controllers
         builder.Services.AddControllers();
 
-        // Swagger padrão
+        // Swagger
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
-        // Dependency Injection das camadas
+        // Dependency Injection
         builder.Services.AddApplication(builder.Configuration);
         builder.Services.AddRepository(builder.Configuration);
 
-        // DbContext MySQL - só se não for ambiente de teste
+        // DbContext
         if (!builder.Environment.IsEnvironment("Testing"))
         {
             builder.Services.AddDbContext<ReturnsDbContext>(options =>
@@ -35,11 +39,15 @@ public partial class Program
 
         var app = builder.Build();
 
+        //INICIA O CONSUMER EM BACKGROUND
+        var consumer = new DevolucaoAprovadaConsumer();
+        Task.Run(() => consumer.Consumir());
+
         // Swagger
         app.UseSwagger();
         app.UseSwaggerUI(c =>
         {
-            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Financial Provision API v1");
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Returns API v1");
             c.RoutePrefix = string.Empty;
         });
 
