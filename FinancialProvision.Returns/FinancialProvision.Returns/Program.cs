@@ -1,6 +1,5 @@
 ﻿using FinancialProvision.Returns.Application.DependencyInjection;
 using FinancialProvision.Returns.Infrastructure.DependencyInjection;
-using FinancialProvision.Returns.Infrastructure.Messaging.Consumers;
 using FinancialProvision.Returns.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,10 +37,6 @@ public partial class Program
         }
 
         var app = builder.Build();
-
-        //INICIA O CONSUMER EM BACKGROUND
-        var consumer = new DevolucaoAprovadaConsumer();
-        Task.Run(() => consumer.Consumir());
 
         // Swagger
         app.UseSwagger();

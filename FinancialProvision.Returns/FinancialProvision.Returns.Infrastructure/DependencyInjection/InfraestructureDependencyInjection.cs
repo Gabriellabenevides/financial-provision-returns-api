@@ -1,6 +1,5 @@
 ﻿using FinancialProvision.Returns.Application.Interfaces.Messaging;
 using FinancialProvision.Returns.Application.Interfaces.Repositories;
-using FinancialProvision.Returns.Infrastructure.Messaging;
 using FinancialProvision.Returns.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
